@@ -62,3 +62,12 @@ The `Dockerfile` builds in two stages. The first uses the .NET SDK image to rest
 - **Only the API project is built:** `.dockerignore` leaves out the test project (plus `bin/`, `obj/`, `.git/`, `.vs/`, local notes and `*.user` files), so the Dockerfile targets `MovieLibrary.Api.csproj` directly and never the solution, which still references the tests. Tests run in CI before the image is built.
 - **No secrets in the image:** the TMDB token is supplied when the container starts (`-e Tmdb__ApiKey=...`), never at build time. The container listens on port 8080, the default for .NET container images, and runs in the Production environment, so Swagger UI is not exposed.
 - **CI builds the image** as its last step, so a commit with failing tests is never packaged.
+
+## Dependency updates: Dependabot, staying on .NET 10 LTS
+Dependabot (`.github/dependabot.yml`) checks NuGet packages, GitHub Actions and the Docker base images weekly and opens a PR for each update. Those PRs are reviewed like any other: check the diff, the size of the bump, whether the package ships in the image or only in tests, the release notes, and whether CI actually exercises what changed.
+- **Major updates of the .NET Docker images and `Microsoft.AspNetCore.*` packages are ignored.** The app deliberately targets .NET 10 (LTS, supported until November 2028); moving to a new framework version is a decision, not a bot PR. The image tag must match `TargetFramework`: `aspnet:11.0` carries only the .NET 11 runtime, so the container would fail on start, yet CI stays green because it builds the image without running it. `Microsoft.AspNetCore.*` 11.x packages target only `net11.0`, so those PRs could never be merged.
+- **Everything else still flows:** patch and minor updates (including security fixes), and majors of third-party packages such as Swashbuckle, whose versions don't follow .NET's.
+- **Undoing it:** when the framework is upgraded, remove these `ignore` rules in the same PR that changes `TargetFramework`, the Dockerfile tags and the `Microsoft.AspNetCore.*` packages.
+- **Commit messages:** Dependabot uses the `chore` prefix, because PRs are squash-merged and the PR title becomes the commit in `main`'s history.
+
+**Alternative considered:** the `@dependabot ignore this major version` comment command does the same without a config change, but that setting lives on GitHub rather than in the repo, so it's invisible in code review and git history. The config file is versioned and explains itself.
