@@ -4,6 +4,8 @@
 .gitignore
 .vs
 .github
+.env
+compose.yml
 CLAUDE.md
 CONTEXT.md
 MovieLibrary.Api.Tests/

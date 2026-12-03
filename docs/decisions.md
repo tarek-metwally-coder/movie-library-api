@@ -71,3 +71,11 @@ Dependabot (`.github/dependabot.yml`) checks NuGet packages, GitHub Actions and 
 - **Commit messages:** Dependabot uses the `chore` prefix, because PRs are squash-merged and the PR title becomes the commit in `main`'s history.
 
 **Alternative considered:** the `@dependabot ignore this major version` comment command does the same without a config change, but that setting lives on GitHub rather than in the repo, so it's invisible in code review and git history. The config file is versioned and explains itself.
+
+## Local environment: Docker Compose
+`compose.yml` at the repo root runs the API and PostgreSQL together with one command (`docker compose up -d --build`). The `api` service builds from the existing `Dockerfile`; `db` uses the official `postgres` image. Compose puts both on one project network, so the API reaches the database by service name (`db:5432`), whatever host port is mapped.
+- **PostgreSQL 18, not 19:** 19 was released in November 2026; 18 has a year of patches and is known to work with the EF Core provider. Moving to 19 later is a normal, reviewed upgrade.
+- **Data survives restarts:** a named volume (`pgdata`) is mounted at `/var/lib/postgresql`. From PostgreSQL 18 the image keeps its data in a version-specific folder under that path, so the older `/var/lib/postgresql/data` mount would lose data when the container is recreated.
+- **Host port 15432:** Windows (Hyper-V/WSL) can reserve port ranges that include 5432, which makes the bind fail with an access-permissions error even though nothing is listening. Mapping `15432:5432` avoids the reserved range; check with `netsh interface ipv4 show excludedportrange protocol=tcp` if a port is refused.
+- **No secrets in the repo or the image:** the Postgres password and TMDB token come from a gitignored `.env` file that Compose reads automatically (`${POSTGRES_PASSWORD}`, `${TMDB_API_KEY}`). `.env` is also listed in `.dockerignore`, because `build: .` sends the repo root as the build context and `COPY . .` would otherwise copy it into the build stage.
+- **`depends_on` only orders startup:** it waits for the `db` container to start, not for Postgres to accept connections. A health check (`condition: service_healthy`) is added once the API actually uses the database.

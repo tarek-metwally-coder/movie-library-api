@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: movielibrary
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: movielibrary
+    ports:
+      - "15432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+  api:
+    build: .
+    ports: 
+      - "8080:8080"        
+    environment:
+      Tmdb__ApiKey: ${TMDB_API_KEY}
+    depends_on:
+      - db               
+volumes:
+  pgdata:
