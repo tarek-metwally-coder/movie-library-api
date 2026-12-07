@@ -1,6 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using MovieLibrary.Api.Features.Movies.SearchMovies;
 using MovieLibrary.Api.Infrastructure.ErrorHandling;
+using MovieLibrary.Api.Infrastructure.Persistence;
 using MovieLibrary.Api.Infrastructure.Tmdb;
 using System.Net.Http.Headers;
 
@@ -14,7 +16,8 @@ builder.Services.AddExceptionHandler<UpstreamExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
 builder.Services.AddScoped<SearchMoviesHandler>();
-
+builder.Services.AddDbContext<MovieLibraryDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("MovieLibrary")));
 builder.Services.AddOptions<TmdbOptions>()
     .BindConfiguration("Tmdb")
     .ValidateDataAnnotations()
