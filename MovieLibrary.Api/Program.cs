@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using MovieLibrary.Api.Features.Movies.RecordSearch;
 using MovieLibrary.Api.Features.Movies.SearchMovies;
 using MovieLibrary.Api.Infrastructure.ErrorHandling;
 using MovieLibrary.Api.Infrastructure.Persistence;
@@ -16,6 +17,7 @@ builder.Services.AddExceptionHandler<UpstreamExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddValidation();
 builder.Services.AddScoped<SearchMoviesHandler>();
+builder.Services.AddScoped<RecordSearchHandler>();
 builder.Services.AddDbContext<MovieLibraryDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("MovieLibrary")));
 builder.Services.AddOptions<TmdbOptions>()
@@ -50,6 +52,7 @@ app.UseHttpsRedirection();
 
 app.MapHealthChecks("/health");
 app.MapSearchMovies();
+app.MapRecordSearch();
 
 app.Run();
 
