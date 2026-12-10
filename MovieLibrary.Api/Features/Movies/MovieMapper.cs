@@ -9,6 +9,10 @@ public static class MovieMapper
     private const string BaseImageUrl = "https://image.tmdb.org/t/p/w500";
     private const string BaseBackdropUrl = "https://image.tmdb.org/t/p/w1280";
 
+    private static string? ToImageUrl(string baseUrl, string? path) =>
+        string.IsNullOrWhiteSpace(path) ? null : $"{baseUrl}{path}";
+
+    public static string? ToPosterUrl(string? posterPath) => ToImageUrl(BaseImageUrl, posterPath);
 
     public static MovieItem ToMovieItem(this TmdbMovie tmdbMovie)
     {
@@ -17,8 +21,8 @@ public static class MovieMapper
             Id = tmdbMovie.Id,
             Title = tmdbMovie.Title,
             Overview = tmdbMovie.Overview,
-            PosterUrl = string.IsNullOrWhiteSpace(tmdbMovie.PosterPath) ? null : $"{BaseImageUrl}{tmdbMovie.PosterPath}",
-            BackdropUrl = string.IsNullOrWhiteSpace(tmdbMovie.BackdropPath) ? null : $"{BaseBackdropUrl}{tmdbMovie.BackdropPath}",
+            PosterUrl = ToPosterUrl(tmdbMovie.PosterPath),
+            BackdropUrl = ToImageUrl(BaseBackdropUrl, tmdbMovie.BackdropPath),
             ReleaseDate = ParseReleaseDate(tmdbMovie.ReleaseDate),
             VoteAverage = tmdbMovie.VoteAverage,
             OriginalLanguage = tmdbMovie.OriginalLanguage
