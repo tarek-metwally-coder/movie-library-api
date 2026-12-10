@@ -6,5 +6,5 @@ public class SearchMetric
     public required string SearchTerm { get; set; }
     public int Count { get; set; }
     public int MovieId { get; set; }
-    public string? PosterUrl { get; set; }
+    public string? PosterPath { get; set; }
 }

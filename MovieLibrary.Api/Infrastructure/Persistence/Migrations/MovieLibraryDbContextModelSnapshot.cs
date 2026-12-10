@@ -35,7 +35,7 @@ namespace MovieLibrary.Api.Infrastructure.Persistence.Migrations
                     b.Property<int>("MovieId")
                         .HasColumnType("integer");
 
-                    b.Property<string>("PosterUrl")
+                    b.Property<string>("PosterPath")
                         .HasColumnType("text");
 
                     b.Property<string>("SearchTerm")
